@@ -31,6 +31,34 @@ class OrderRepository:
         self.db.add(order)
         self.db.commit()
         self.db.refresh(order)
+        return order
+    
+    def get_cart_item(self, item_id: int, user_id: int):
+        return (
+            self.db.query(CartItem)
+            .join(Cart)
+            .filter(CartItem.id == item_id, Cart.user_id == user_id)
+            .first()
+        )
+    
+    def get_user_orders(self, user_id: int):
+        return self.db.query(Order).filter(Order.user_id == user_id).order_by(Order.created_at.desc()).all()
+    
+    def get_order(self, order_id: int, user_id: int | None = None):
+        query = self.db.query(Order).filter(Order.id == order_id)
+        if user_id:
+            query = query.filter(Order.user_id == user_id)
+        return query.first()
+    
+    def get_all_orders(self, skip: int = 0, limit: int = 100):
+        return self.db.query(Order).offset(skip).limit(limit).order_by(Order.created_at.desc()).all()
+    
+    def update_order_status(self, order_id: int, status: str):
+        order = self.db.query(Order).filter(Order.id == order_id).first()
+        if order:
+            order.status = status
+            self.db.commit()
+            self.db.refresh(order)
         return order 
     
     

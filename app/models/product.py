@@ -14,6 +14,7 @@ class Product(Base):
     price = Column(Float, nullable=False)
     stock = Column(Integer, default=0)
     is_active = Column(Boolean, default=True)
+    image_url = Column(String(500))
 
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
 

@@ -32,10 +32,26 @@ def update_profile(payload: UserUpdate, current_user: User = Depends(get_current
     }
 
 
-@router.post("/addresses", response_model= list[AddressResponse])
+@router.get("/addresses", response_model=list[AddressResponse])
 def list_addresses(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     service = UserService(db)
     return service.list_address(current_user)
+
+@router.post("/addresses", response_model=AddressResponse)
+def create_address(payload: AddressCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    service = UserService(db)
+    return service.add_address(current_user, payload)
+
+@router.put("/addresses/{address_id}", response_model=AddressResponse)
+def update_address(address_id: int, payload: AddressCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    service = UserService(db)
+    return service.update_address(current_user, address_id, payload)
+
+@router.patch("/addresses/{address_id}/set-default")
+def set_default_address(address_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    service = UserService(db)
+    service.set_default_address(current_user, address_id)
+    return {"message": "Default address updated"}
 
 @router.delete("/addresses/{address_id}")
 def delete_address(address_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):

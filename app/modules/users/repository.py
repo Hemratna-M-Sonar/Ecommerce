@@ -10,8 +10,11 @@ class AddressRepository:
     def get_user_addresses(self, user_id: int):
         return self.db.query(Address).filter(Address.user_id == user_id).all()
     
-    def get_by_id(self, address_id: int, user_id: int):
-        return self.db.query(Address).filter(Address.id == address_id, Address.user_id == user_id).first()
+    def get_by_id(self, address_id: int, user_id: int = None):
+        query = self.db.query(Address).filter(Address.id == address_id)
+        if user_id:
+            query = query.filter(Address.user_id == user_id)
+        return query.first()
     
     def unset_default(self, user_id: int):
         self.db.query(Address).filter(Address.user_id == user_id, Address.is_default == True).update({"is_default": False})

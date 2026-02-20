@@ -15,7 +15,7 @@ class UserService:
         user.name = name
         self.db.commit()
         self.db.refresh(user)
-        return User 
+        return user 
     
     def add_address(self, user: User, data) -> Address:
         if data.is_default:
@@ -37,8 +37,37 @@ class UserService:
     def list_address(self, user: User):
         return self.address_repo.get_user_addresses(user.id)
     
+    def update_address(self, user: User, address_id: int, data) -> Address:
+        address = self.address_repo.get_by_id(address_id, user.id)
+        if not address:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Address not found")
+        
+        if data.is_default and not address.is_default:
+            self.address_repo.unset_default(user.id)
+        
+        address.line1 = data.line1
+        address.line2 = data.line2
+        address.city = data.city
+        address.state = data.state
+        address.postal_code = data.postal_code
+        address.country = data.country
+        address.is_default = data.is_default
+        
+        self.db.commit()
+        self.db.refresh(address)
+        return address
+    
+    def set_default_address(self, user: User, address_id: int):
+        address = self.address_repo.get_by_id(address_id, user.id)
+        if not address:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Address not found")
+        
+        self.address_repo.unset_default(user.id)
+        address.is_default = True
+        self.db.commit()
+    
     def delete_address(self, user: User, address_id: int):
-        address = self.address_repo.get_by_id(address_id)
+        address = self.address_repo.get_by_id(address_id, user.id)
         if not address:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Address not found")
         
