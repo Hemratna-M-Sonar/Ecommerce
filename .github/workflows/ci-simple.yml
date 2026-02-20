@@ -1,0 +1,44 @@
+name: CI (Simple)
+
+# Alternative simpler CI workflow without linting/security checks
+# Use this if you want a faster CI pipeline focused only on tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run tests
+      env:
+        APP_NAME: E-commerce Backend
+        ENV: test
+        DEBUG: "true"
+        SECRET_KEY: test-secret-key-for-ci-12345
+        ALGORITHM: HS256
+        ACCESS_TOKEN_EXPIRE_MINUTES: 30
+        DB_HOST: localhost
+        DB_PORT: 3306
+        DB_USER: testuser
+        DB_PASSWORD: testpassword
+        DB_NAME: test_db
+      run: |
+        pytest -v --tb=short --cov=app --cov-report=term
